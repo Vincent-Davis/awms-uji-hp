@@ -45,6 +45,7 @@ h3{font-size:14px;margin:18px 0 8px;font-weight:700;color:#424242}
 
 .row{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:#fff;border:0;border-bottom:1px solid var(--line);text-align:left;min-height:64px;text-decoration:none;color:inherit}
 .row:last-child{border-bottom:0}
+.row.danger .tt{color:var(--red)}.row.danger .ic{background:var(--red-bg);color:var(--red)}
 .row:active{background:#fafafa}
 .row .ic{width:40px;height:40px;border-radius:4px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;flex:none}
 .row .ic svg{width:22px;height:22px}
@@ -12668,7 +12669,9 @@ const P={
  key:'<path d="M3 6h18v12H3z"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
  flash:'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
- minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>'
+ minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+ reset:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>'
 };
 const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
@@ -12744,7 +12747,7 @@ let toastT=0;
 function toast(m){el.toast.textContent=m;el.toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.toast.classList.remove('on'),2600)}
 let curAlur='';
 function setBar(title,sub,back,alur){curAlur=alur||'';
-  el.bar.innerHTML=`${back?`<a class="ib" href="${back}" aria-label="Kembali">${ic('back')}</a>`:`<span style="width:6px"></span>`}<div class="t"><div class="v">${esc(title)}</div><div class="s">${esc(sub||'')}</div></div><button class="ib" data-a="temuan" aria-label="Catat temuan">${ic('flag')}<span>Temuan</span></button>`}
+  el.bar.innerHTML=`${back?`<a class="ib" href="${back}" aria-label="Kembali">${ic('back')}</a>`:`<span style="width:6px"></span>`}<div class="t"><div class="v">${esc(title)}</div><div class="s">${esc(sub||'')}</div></div><button class="ib" data-a="temuan" aria-label="Catat temuan">${ic('flag')}<span>Temuan</span></button><button class="ib" data-a="reset" aria-label="Reset data uji" title="Reset data uji">${ic('reset')}</button>`}
 function app(h,wide){el.app.className=wide?'wide':'';el.app.innerHTML=h}
 const who=()=>S.tester?` · kamu: ${S.tester}`:'';
 const hint=(codes,t)=>`<div class="hint"><b>Skenario uji ${codes}.</b> ${esc(t)}</div>`;
@@ -13160,6 +13163,15 @@ function openTemuan(){const f=FLOWS.find(x=>x.a===curAlur);U.tm={alur:f?ALUR[f.a
    <div class="fld"><span class="lbl">Foto (opsional)</span><div id="tmP"></div><label class="btn blk" for="tmF">${ic('camera')}Ambil foto</label><input class="vh" id="tmF" type="file" accept="image/*" capture="environment"></div>
    <div class="acts two"><button class="btn" data-a="tmX">Batal</button><button class="btn pri" data-a="tmOk">Simpan temuan</button></div>`;
   el.sheet.hidden=false;setTimeout(()=>$('#tmT').focus(),60)}
+function openReset(){
+  $('#sheetBox').innerHTML=`<h2 id="shT">Reset data uji</h2><p class="sub" style="margin:4px 0 12px">Pilih yang dikembalikan ke awal di HP ini.</p>
+   <div class="card"><button class="row" data-a="resetData"><span class="ic">${ic('reset')}</span><span class="tx"><span class="tt">Ulang data contoh</span><span class="mm">Stok, ASN, pallet, tugas, dan cycle count kembali seperti awal. Hasil uji, temuan, dan nama penguji tetap.</span></span></button>
+   <button class="row danger" data-a="resetAll"><span class="ic">${ic('trash')}</span><span class="tx"><span class="tt">Hapus semua</span><span class="mm">Data contoh, hasil uji, dan temuan dihapus. Unduh hasil dulu kalau masih perlu. Nama penguji tetap.</span></span></button></div>
+   <div class="acts"><button class="btn" data-a="tmX">Batal</button></div>`;
+  el.sheet.hidden=false;setTimeout(()=>$('#sheetBox .row').focus(),60)}
+function doReset(all){const o=S,n=seed();n.tester=o.tester;
+  if(!all){Object.assign(n,{made:o.made,k0:o.k0,cases:o.cases,log:o.log,temuan:o.temuan});S=n;log({type:'reset',isi:'data contoh'})}else S=n;
+  U={};saveNow();el.sheet.hidden=true;toast(all?'Semua data uji dihapus':'Data contoh kembali seperti awal');if(location.hash)location.hash='';else render()}
 el.sheet.addEventListener('change',async e=>{if(e.target.id==='tmF'&&e.target.files[0]){try{U.tm.foto=await compress(e.target.files[0],1000,.6);$('#tmP').innerHTML=`<img class="photo" src="${U.tm.foto}" alt="Foto temuan">`}catch(x){toast('Foto tidak bisa dibaca')}}});
 el.sheet.addEventListener('click',e=>{if(e.target===el.sheet)el.sheet.hidden=true});
 
@@ -13176,6 +13188,9 @@ const ACT={
  editName(){U.editName=true;render()},
  temuan:openTemuan,
  tmX(){el.sheet.hidden=true},
+ reset:openReset,
+ resetData(){doReset(false)},
+ resetAll(){doReset(true)},
  tmOk(){const t=$('#tmT').value.trim();if(!t&&!U.tm.foto){toast('Tulis temuannya dulu');return}
    S.temuan.push({t:now(),alur:U.tm.alur,layar:location.hash,text:t,foto:U.tm.foto,by:S.tester});log({type:'temuan',alur:U.tm.alur});saveNow();el.sheet.hidden=true;toast('Temuan tersimpan');if(curHash()==='hasil'||curHash()==='')render()},
  k0scan(b){k0scan(b.dataset.c)},
