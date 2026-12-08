@@ -107,6 +107,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--blu);outline:none;box
 .vline{border:1px solid var(--line);border-radius:4px;padding:12px;margin-bottom:8px;background:#fff}
 .vline .m{font-size:13px;color:var(--mut)}
 .vline .t{font-weight:500;font-size:15px}
+.cnt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.vline .m+.cnt{margin-top:8px}
+.cl{display:grid;gap:1px;font-size:15px;font-weight:500;color:var(--ink);min-width:0}
+.cl .cs{font-size:13px;font-weight:400;color:var(--mut);font-variant-numeric:tabular-nums}
+.stp{display:flex;align-items:center;gap:6px;flex:none}
+.stp .btn{width:48px;padding:0}
+input.cn{width:76px;min-height:48px;text-align:center;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums;padding:8px 4px}
+.cnt>input.cn{width:184px;flex:none}
+.ctot{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-top:10px;border-top:1px solid var(--line)}
+.ctot span{color:var(--mut);font-size:14px}.ctot b{font-size:20px;font-variant-numeric:tabular-nums}.ctot b.nil{font-size:14px;font-weight:400;color:var(--mut)}
 .target{border:2px solid var(--brand);border-radius:4px;padding:12px;background:#fff;margin-bottom:10px}
 .target .lbl{color:var(--mut);font-weight:400}
 .target .big{font-size:32px;font-weight:700;color:var(--brand);letter-spacing:.01em;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -12657,7 +12667,8 @@ const P={
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  key:'<path d="M3 6h18v12H3z"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>',
  flash:'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',
- user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+ minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>'
 };
 const ic=(n,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
@@ -12669,13 +12680,13 @@ function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();const n=q.ge
 /* ---------- data contoh ---------- */
 const DAY='20261214';
 const IT={
- BCD:{n:'Barcode Label 100x100',u:'ROLL',upp:3000},
- B120:{n:'Barcode Label 100 X 120',u:'ROLL',upp:1100},
- PPE:{n:'Plastik Pe 60 X 100 X 0.4',u:'PCS',upp:15000},
- CTO:{n:'Cable ties - Orange (4,8 mm x 25mm)',u:'PACK',upp:3200},
- STK:{n:'Seal Truck Dragon Seal 250 Hp',u:'PCS',upp:40000},
- KRB:{n:'Karung Biru 90 x 130 Cm',u:'PCS',upp:5000},
- FMT:{n:'Floor Marking Tape 2 Inch - Blue',u:'PCS',upp:1728}};
+ BCD:{n:'Barcode Label 100x100',u:'ROLL',upp:3000,bk:'Dus',isi:50,bpp:60},
+ B120:{n:'Barcode Label 100 X 120',u:'ROLL',upp:1100,bk:'Dus',isi:20,bpp:55},
+ PPE:{n:'Plastik Pe 60 X 100 X 0.4',u:'PCS',upp:15000,bk:'Karung',isi:500,bpp:30},
+ CTO:{n:'Cable ties - Orange (4,8 mm x 25mm)',u:'PACK',upp:3200,bk:'Karung',isi:200,bpp:16},
+ STK:{n:'Seal Truck Dragon Seal 250 Hp',u:'PCS',upp:40000,bk:'Dus',isi:1000,bpp:40},
+ KRB:{n:'Karung Biru 90 x 130 Cm',u:'PCS',upp:5000,bk:'Karung',isi:500,bpp:10},
+ FMT:{n:'Floor Marking Tape 2 Inch - Blue',u:'PCS',upp:1728,bk:'Dus',isi:54,bpp:32}};
 const BIN={'A-01-05':{cap:4},'A-01-06':{cap:4},'B-04-03':{cap:3},'B-04-04':{cap:3},'C-02-01':{cap:3},'C-02-02':{cap:3},
  'D-03-01':{cap:4},'D-03-02':{cap:4},'E-01-02':{cap:6,ec:1},'E-01-03':{cap:6,ec:1},'F-02-01':{cap:4},'F-02-02':{cap:4}};
 const ASN=[
@@ -12693,7 +12704,7 @@ const SEED_ECR='ECR-20261214-0901';
 const K0T=[['UJI-KECIL-BAWAH','Kecil','3 cm','rak bawah','s'],['UJI-KECIL-ATAS','Kecil','3 cm','rak atas','s'],
  ['UJI-SEDANG-BAWAH','Sedang','5 cm','rak bawah','m'],['UJI-SEDANG-ATAS','Sedang','5 cm','rak atas','m'],
  ['UJI-BESAR-BAWAH','Besar','8 cm','rak bawah','l'],['UJI-BESAR-ATAS','Besar','8 cm','rak atas','l']];
-const CC_HINT={'F-02-01':['C1','Hitung fisik dapat 10.000.'],'F-02-02':['C2','Count 1 dan count 2 sama-sama dapat 1.700.']};
+const CC_HINT={'F-02-01':['C1','Fisik di bin: 2 pallet utuh (10.000).'],'F-02-02':['C2','Fisik di bin: 31 dus + 26 eceran (1.700), di count 1 dan count 2.']};
 const KAS={K0:'Cek kamera dan ukuran label',R1:'Kiriman sesuai SJ',R2:'Qty kurang dari SJ',R3:'Ada barang rusak',R4:'Qty lebih dari SJ',R5:'Sisa jadi eceran',
  A1:'Review saran bin dan cetak QR',P1:'Simpan sesuai saran',P2:'Bin penuh, ganti bin',P3:'Tugas eceran',P4:'QR rusak, kode diketik',M1:'Pindah bin',C1:'Count cocok',C2:'Selisih ke lokasi selisih'};
 const ALLC=Object.keys(KAS);
@@ -13093,12 +13104,21 @@ function ccOne(b){const c=S.cc[b];if(!c){location.hash='cc';return}
     h+=`<div class="acts"><a class="btn" href="#cc">Kembali ke daftar</a></div>`;app(h);return}
   if(st.n===2)h+=`<div class="note warn" style="margin-top:0">Count 1 beda dengan sistem. Count 2 dikerjakan counter lain. Di uji ini boleh orang yang sama.</div>`;
   h+=`<div class="target done"><div class="lbl">Bin</div><div class="big" style="font-size:24px">${esc(b)}</div></div>`;
-  h+=Object.keys(S.stock[b]||{}).map(k=>`<div class="vline"><div class="t">${esc(itn(k))}</div><div class="m">Satuan ${IT[k].u} · UPP ${fmt(IT[k].upp)} per pallet</div><div class="fld ${st.err&&st.err[k]?'err':''}"><label for="cq_${k}">Qty dihitung</label><input id="cq_${k}" inputmode="numeric" data-f="ccQ" data-k="${k}" value="${esc(st.v[k]??'')}" autocomplete="off">${st.err&&st.err[k]?`<div class="errt">${st.err[k]}</div>`:''}</div></div>`).join('');
+  h+=Object.keys(S.stock[b]||{}).map(k=>{const I=IT[k],v=st.v[k]||{},t=ccTot(v,k),e=st.err&&st.err[k];
+    return `<div class="vline${e?' err':''}"><div class="t">${esc(itn(k))}</div><div class="m">${I.bk?`1 pallet = ${fmt(I.bpp)} ${I.bk.toLowerCase()} · 1 ${I.bk.toLowerCase()} = ${q2(k,I.isi)}`:`Satuan ${I.u}`}</div>${ccLv(k).map(l=>ccRow(k,l,v)).join('')}<div class="ctot"><span>Total dihitung</span><b id="ct_${k}" class="${t==null?'nil':''}">${t==null?'belum diisi':q2(k,t)}</b></div>${e?`<div class="errt">${e}</div>`:''}</div>`}).join('');
   h+=`<div class="acts"><button class="btn pri" data-a="ccSave">Simpan count ${st.n}</button></div>`;app(h)}
+function ccLv(k){return IT[k].bk?['p','b','e']:['e']}
+function ccMul(k,l){const I=IT[k];return l==='p'?I.isi*I.bpp:l==='b'?I.isi:1}
+function ccTot(v,k){if(!v)return null;let t=0,any=false;for(const l of ccLv(k)){const n=pint(v[l]);if(n!=null){any=true;t+=n*ccMul(k,l)}}return any?t:null}
+function ccRow(k,l,v){const I=IT[k],lab=l==='p'?'Pallet utuh':l==='b'?I.bk:'Eceran',sub=l==='e'?I.u:`× ${q2(k,ccMul(k,l))}`,id=`cq_${k}_${l}`;
+  const inp=`<input id="${id}" class="cn" inputmode="numeric" data-f="ccN" data-k="${k}" data-l="${l}" value="${esc(v[l]??'')}" placeholder="0" autocomplete="off">`;
+  return `<div class="cnt"><label class="cl" for="${id}"><span>${lab}</span><span class="cs">${sub}</span></label>${l==='e'?inp:`<div class="stp"><button class="btn" data-a="ccStep" data-k="${k}" data-l="${l}" data-d="-1" aria-label="Kurangi ${lab.toLowerCase()}">${ic('minus')}</button>${inp}<button class="btn" data-a="ccStep" data-k="${k}" data-l="${l}" data-d="1" aria-label="Tambah ${lab.toLowerCase()}">${ic('plus')}</button></div>`}</div>`}
+function ccUpd(k){const st=U.cc;if(st.err&&st.err[k]){delete st.err[k];render();return}const el=document.getElementById('ct_'+k);if(!el)return;const t=ccTot(st.v[k],k);el.className=t==null?'nil':'';el.textContent=t==null?'belum diisi':q2(k,t)}
+function ccStep(b){const st=U.cc,k=b.dataset.k,l=b.dataset.l,v=st.v[k]=st.v[k]||{};const n=Math.max(0,(pint(v[l])||0)+(+b.dataset.d));v[l]=String(n);const inp=document.getElementById(`cq_${k}_${l}`);if(inp)inp.value=n;ccUpd(k)}
 function ccSave(){const st=U.cc,b=st.bin,c=S.cc[b],sys=S.stock[b]||{};const err={};
-  Object.keys(sys).forEach(k=>{if(pint(st.v[k])==null)err[k]='Isi qty yang dihitung'});if(Object.keys(err).length){st.err=err;render();return}
-  const diff=Object.keys(sys).map(k=>({k,q:pint(st.v[k])-sys[k]})).filter(d=>d.q!==0);
-  (c.hist=c.hist||[]).push({n:st.n,v:{...st.v},t:now(),by:S.tester});
+  Object.keys(sys).forEach(k=>{if(ccTot(st.v[k],k)==null)err[k]='Isi hasil hitung. Kalau barangnya tidak ada, isi 0.'});if(Object.keys(err).length){st.err=err;render();return}
+  const diff=Object.keys(sys).map(k=>({k,q:ccTot(st.v[k],k)-sys[k]})).filter(d=>d.q!==0);
+  (c.hist=c.hist||[]).push({n:st.n,v:Object.fromEntries(Object.keys(sys).map(k=>[k,{...st.v[k],total:ccTot(st.v[k],k)}])),t:now(),by:S.tester});
   if(!diff.length){c.st='cocok';c.n=st.n;if(st.n===1)mark('C1');log({type:'selesai',alur:'C',ref:b,count:st.n,hasil:'cocok'});toast(`${b} cocok`)}
   else if(st.n===1){c.st='count2';log({type:'count1-beda',alur:'C',ref:b,diff});toast('Beda dengan sistem. Perlu count 2.');U.cc={bin:b,n:2,v:{},t0:now()};save();render();return}
   else{c.st='selisih';c.diff=diff;diff.forEach(d=>{if(d.q<0){S.selisih.push({bin:b,k:d.k,q:-d.q,t:now()});addStock(b,d.k,d.q)}});mark('C2');log({type:'selesai',alur:'C',ref:b,count:2,hasil:'selisih',diff})}
@@ -13186,6 +13206,7 @@ const ACT={
  pbReset(){U.pb={step:1};render()},
  ccScan(b){ccScan(b&&b.dataset?b.dataset.b:'')},
  ccSave,
+ ccStep,
  unduh(){const b=new Blob([JSON.stringify({dibuat:new Date().toISOString(),penguji:S.tester,ringkasan:ringkasan(),data:S},null,1)],{type:'application/json'});
    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`uji-hp-awms-${(S.tester||'penguji').replace(/\W+/g,'-').toLowerCase()}-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'')}.json`;
    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);log({type:'unduh'})},
@@ -13200,7 +13221,7 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;
   if(f==='gantiWhy'){U.pa.why=v;U.pa.err=null;return}
   if(f==='pbQ'){U.pb.q=v;return}
   if(f==='pbWhy'){U.pb.why=v;U.pb.err=null;render();return}
-  if(f==='ccQ'){U.cc.v[t.dataset.k]=v;if(U.cc.err)delete U.cc.err[t.dataset.k];return}});
+  if(f==='ccN'){const k=t.dataset.k;(U.cc.v[k]=U.cc.v[k]||{})[t.dataset.l]=v;ccUpd(k);return}});
 document.addEventListener('change',async e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!t.files||!t.files[0])return;
   try{if(f==='sjFoto'){const D=S.asn[curArg()];D.foto=await compress(t.files[0],900,.55);if(U.err)delete U.err.foto;log({type:'foto',alur:'R',what:'SJ'});save();render()}
     else if(f==='rusFoto'){const D=S.asn[curArg()],i=+t.dataset.i;D.lines[i].rusFoto=await compress(t.files[0],700,.55);if(U.err&&U.err[i])delete U.err[i].foto;log({type:'foto',alur:'R',what:'rusak'});save();updLine(i)}}
