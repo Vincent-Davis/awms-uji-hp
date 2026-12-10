@@ -12673,6 +12673,7 @@ const P={
  flash:'<path d="M13 2L4.5 13.5H11L10 22l8.5-11.5H12z"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
  minus:'<path d="M5 12h14"/>', plus:'<path d="M12 5v14M5 12h14"/>',
+ pick:'<path d="M4 13h16v7H4z"/><path d="M12 3v7M8.5 6.5L12 3l3.5 3.5"/>',
  reset:'<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M5.5 7l1 13h11l1-13M9 7V4h6v3"/>'
 };
@@ -12695,7 +12696,7 @@ const IT={
  FMT:{n:'Floor Marking Tape 2 Inch - Blue',u:'PCS',upp:1728,bk:'Dus',isi:54,bpp:32}};
 // Kode lokasi Sunter dari Occupancy Report Helmi (8 Des, U2). Blok lantai = pallet penuh (kapasitas posisi pallet), rak D level 1 = eceran berupa dus (U5)
 const BIN={'G1':{cap:4},'G2':{cap:4},'G3':{cap:4},'G4':{cap:4},'G5':{cap:4},'G6':{cap:4},
- 'H1':{cap:8},'H2':{cap:4},'H3':{cap:4},'H4':{cap:3},'D1-3':{ec:1},'D1-4':{ec:1}};
+ 'H1':{cap:8},'H2':{cap:4},'H3':{cap:4},'H4':{cap:3},'F1':{cap:12},'F2':{cap:12},'D1-3':{ec:1},'D1-4':{ec:1}};
 const ASN=[
  {id:'ASN-20261214-001',n:1,v:'Otani Premium Paper Industry, PT',sj:'OTN/SJ/1214/031',po:'SPXID-PO-186865-1',slot:'08.00–10.00',lines:[{k:'BCD',sj:9000},{k:'B120',sj:2200}],kasus:['R1'],
   hint:'Barang datang sesuai SJ. Tekan Sesuai SJ di setiap baris.'},
@@ -12712,7 +12713,7 @@ const K0T=[['UJI-KECIL-BAWAH','Kecil','3 cm','rak bawah','s'],['UJI-KECIL-ATAS',
  ['UJI-BESAR-BAWAH','Besar','8 cm','rak bawah','l'],['UJI-BESAR-ATAS','Besar','8 cm','rak atas','l']];
 const CC_HINT={'G3':['C1','Fisik di bin: 2 pallet utuh (10.000).'],'G6':['C2','Fisik di bin: 31 dus + 26 eceran (1.700), di count 1 dan count 2.']};
 const KAS={K0:'Cek kamera dan ukuran label',G1:'Scan QR ASN di gerbang, dapat nomor antrean',R1:'Kiriman sesuai SJ',R2:'Qty kurang dari SJ',R3:'Ada barang rusak',R4:'Qty lebih dari SJ',R5:'Sisa jadi eceran',
- A1:'Review saran bin, label dicetak di meja admin',P1:'Simpan sesuai saran',P2:'Bin penuh, ganti bin',P3:'Tugas eceran',P4:'QR rusak, kode diketik',M1:'Pindah bin',C1:'Count cocok',C2:'Selisih ke lokasi selisih'};
+ A1:'Review saran bin, label dicetak di meja admin',P1:'Simpan sesuai saran',P2:'Bin penuh, ganti bin',P3:'Tugas eceran',P4:'QR rusak, kode diketik',M1:'Pindah bin',O1:'Picking sesuai rencana',O2:'Short pick, sistem tambah bin lain',C1:'Count cocok',C2:'Selisih ke lokasi selisih'};
 const ALLC=Object.keys(KAS);
 const FLOWS=[
  {r:'kamera',a:'K',ic:'camera',t:'Cek kamera dan label',m:'Scan label 3 ukuran di rak bawah dan atas',c:['K0']},
@@ -12721,24 +12722,27 @@ const FLOWS=[
  {r:'admin',a:'A',ic:'list',t:'Review saran bin',m:'Admin konfirmasi bin, label dicetak di meja admin',c:['A1']},
  {r:'pa',a:'P',ic:'box',t:'Put-away',m:'Scan QR pallet, lalu scan label bin tujuan',c:['P1','P2','P3','P4']},
  {r:'pindah',a:'M',ic:'swap',t:'Pindah bin',m:'Scan bin asal dan tujuan, alasan wajib',c:['M1']},
+ {r:'ob',a:'O',ic:'pick',t:'Picking',m:'Ambil task, scan bin, isi qty, taruh di staging',c:['O1','O2']},
  {r:'cc',a:'C',ic:'hash',t:'Cycle count',m:'Hitung isi bin tanpa melihat qty sistem',c:['C1','C2']}];
-const ALUR={K:'Cek kamera',G:'Gerbang',R:'Receiving',A:'Review saran bin',P:'Put-away',M:'Pindah bin',C:'Cycle count'};
+const ALUR={K:'Cek kamera',G:'Gerbang',R:'Receiving',A:'Review saran bin',P:'Put-away',M:'Pindah bin',O:'Picking',C:'Cycle count'};
 const BACKUP=[['ASN-20261214-001','BCD',9000,3,1],['ASN-20261214-001','B120',2200,2,4],['ASN-20261214-002','PPE',44500,2,1],['ASN-20261214-003','CTO',10000,3,1]];
 
-function seed(){return {v:3,tester:'',made:now(),
+function seed(){return {v:4,tester:'',made:now(),
  asn:Object.fromEntries(ASN.map(a=>[a.id,{st:'jalan'}])),
  pallets:SEED_PLT.map(p=>({...p,src:'Kiriman contoh',st:'siap'})),
  tasks:[{id:'ECR-TUGAS-09',src:'Kiriman contoh',items:[{k:'CTO',q:400},{k:'BCD',q:1200}],st:'siap',kasus:'P3',hint:'Simpan eceran berupa dus di rak level 1: scan label rak D1-3, cek qty, lalu simpan.'}],
- stock:{'G4':{PPE:30000},'H2':{CTO:3200},'H4':{STK:120000},'G1':{BCD:6000},'D1-3':{FMT:300},'G3':{KRB:10000},'G6':{FMT:1728}},
- occ:{'G4':2,'H2':1,'H4':3,'G1':2,'G3':2,'G6':1},
+ stock:{'G4':{PPE:30000},'H2':{CTO:3200},'H4':{STK:120000},'G1':{BCD:6000},'D1-3':{FMT:300},'G3':{KRB:10000},'G6':{FMT:1728},'F1':{STK:40000},'F2':{STK:40000}},
+ occ:{'G4':2,'H2':1,'H4':3,'G1':2,'G3':2,'G6':1,'F1':1,'F2':1},
  cc:{'G3':{st:'belum'},'G6':{st:'belum'}},
+ picks:[{id:'PICK-1214-01',wave:'WAVE-1214-01',k:'BCD',q:1500,bins:[{b:'G1',q:1500}],cur:0,st:'siap',kasus:'O1',hint:'Ambil 1.500 ROLL dari G1, sesuai rencana. Coba scan G2 dulu: harus ditolak.'},
+  {id:'PICK-1214-02',wave:'WAVE-1214-01',k:'STK',q:30000,bins:[{b:'F1',q:30000}],cur:0,st:'siap',kasus:'O2',hint:'Fisik di F1 cuma 25.000 PCS. Isi 25.000, lalu jawab bin benar kosong: Ya. Sistem menambah bin lain, ambil sisa 5.000 dari sana.'}],ccBesok:[],
  selisih:[],moves:[],notif:[],k0:{},cases:{},log:[],temuan:[]}}
 
 const KEY='awmsUjiHP.v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 // v1–v2 (7–8 Des) memakai kode bin contoh dan pallet eceran ber-QR. Hasil uji dan temuan tetap, data contoh mulai ulang
-if(S&&S.v<3){const o=S;S=seed();Object.assign(S,{tester:o.tester||'',made:o.made,k0:o.k0||{},cases:o.cases||{},log:o.log||[],temuan:o.temuan||[]});S.log.push({t:now(),type:'reset',isi:'data contoh (versi 10 Des)'});localStorage.setItem(KEY,JSON.stringify(S))}
-if(!S||S.v!==3)S=seed();
+if(S&&S.v<4){const o=S;S=seed();Object.assign(S,{tester:o.tester||'',made:o.made,k0:o.k0||{},cases:o.cases||{},log:o.log||[],temuan:o.temuan||[]});S.log.push({t:now(),type:'reset',isi:'data contoh (versi 10 Des)'});localStorage.setItem(KEY,JSON.stringify(S))}
+if(!S||S.v!==4)S=seed();
 let saveT=0;
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,150)}
 function saveNow(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Memori browser penuh. Unduh hasil di menu Hasil uji, lalu hapus data.')}}
@@ -13112,6 +13116,65 @@ function pbSave(){const st=U.pb;if(!st.why){st.err='Pilih alasan dulu';render();
   S.moves.push({k:st.k,q:st.qn,from:st.from,to:st.to,why:st.why,t:now(),manual:!!st.manual});mark('M1');
   log({type:'selesai',alur:'M',ref:st.from,to:st.to,k:st.k,q:st.qn,why:st.why});save();toast(`Tersimpan. ${st.from} dan ${st.to} masuk cycle count besok.`);U.pb={step:1};render()}
 
+/* ---------- Picking (O1, O2): K8 scan bin wajib, K14 short pick coba bin lain ---------- */
+const PK_WHY=['Label rusak atau pudar','Label hilang','Scanner bermasalah','Lainnya'];
+function obList(){const T=S.picks,nx=T.find(t=>t.st==='jalan')||T.find(t=>t.st==='siap');
+  setBar('Picking',`WAVE-1214-01 · ${T.filter(t=>t.st!=='selesai').length} task tersisa`+who(),'#','O');
+  let h=`<p class="sub">Operator tidak memilih task. Sistem memberi task berikutnya. Satu task = satu item untuk satu wave.</p>`;
+  h+=nx?`<div class="acts" style="margin-top:0"><button class="btn pri" data-a="obNext">${ic('pick')}Ambil task berikutnya</button></div>`:`<div class="card"><div class="empty">Semua task picking selesai.</div></div>`;
+  h+=`<h3>Task wave hari ini</h3><div class="card">${T.map(t=>{const got=t.bins.reduce((a,x)=>a+(x.act||0),0);
+    return `<div class="row" style="cursor:default"><span class="ic">${ic('pick')}</span><span class="tx"><span class="tt">${esc(itn(t.k))}</span><span class="mm">${t.id} · <span class="num">${q2(t.k,t.q)}</span> · ${t.bins.map(x=>esc(x.b)+(x.extra?' (tambahan)':'')).join(', ')}</span><span class="codes"><span class="pill ${t.st==='selesai'?'p-grn':t.st==='jalan'?'p-ind':'p-gry'}">${t.st==='selesai'?(got<t.q?`Selesai, short ${fmt(t.q-got)}`:'Selesai'):t.st==='jalan'?'Dikerjakan':'Di pool'}</span><span class="code${S.cases[t.kasus]?' ok':''}">${t.kasus}</span></span></span></div>`}).join('')}</div>`;
+  const D=S.picks.filter(t=>t.st==='selesai');
+  if(D.length)h+=`<h3>Di area staging</h3><div class="card"><div class="bd" style="padding-top:4px"><table class="t"><tbody>${D.map(t=>`<tr><td>${esc(itn(t.k))}<div style="font-size:13px;color:var(--mut)">${t.id}</div></td><td class="n">${q2(t.k,t.bins.reduce((a,x)=>a+(x.act||0),0))}</td></tr>`).join('')}</tbody></table></div></div>`;
+  if(S.ccBesok.length)h+=`<p class="sub">Masuk cycle count besok: <b>${[...new Set(S.ccBesok)].map(esc).join(', ')}</b></p>`;
+  app(h)}
+function obNext(){const t=S.picks.find(x=>x.st==='jalan')||S.picks.find(x=>x.st==='siap');if(!t)return;
+  if(t.st==='siap'){t.st='jalan';log({type:'mulai',alur:'O',ref:t.id})}U.ob=null;save();location.hash='ob/'+t.id}
+function obOne(id){const t=S.picks.find(x=>x.id===id);if(!t||t.st!=='jalan'){location.hash='ob';return}
+  const x=t.bins[t.cur];if(!U.ob||U.ob.id!==id||U.ob.cur!==t.cur)U.ob={id,cur:t.cur,step:1,manual:false,why:'',act:String(x.q),err:null};const st=U.ob;
+  setBar('Ambil barang',id+who(),'#ob','O');
+  let h=steps(['Scan bin','Isi qty','Selesai'],st.step===1?1:2);
+  if(t.hint)h+=hint(t.kasus,t.hint);
+  const got=t.bins.reduce((a,y)=>a+(y.act||0),0),I=IT[t.k];
+  h+=`<div class="vline"><div class="m">${esc(t.wave)} · satu item untuk seluruh wave</div><div class="t">${esc(itn(t.k))}</div><div class="m">Rencana <span class="num">${q2(t.k,t.q)}</span>${got?` · sudah diambil <span class="num">${q2(t.k,got)}</span>`:''}${I.bk?` · 1 ${I.bk.toLowerCase()} = ${q2(t.k,I.isi)}`:''}</div></div>`;
+  h+=`<div class="target ${st.step>1?'done':''}"><div class="lbl">Ambil dari bin${x.extra?' (bin tambahan dari sistem)':''}</div><div class="big">${esc(x.b)}</div><div class="m" style="font-size:13px;color:var(--mut)"><span class="num">${q2(t.k,x.q)}</span>${t.bins.length>1?` · bin ${t.cur+1} dari ${t.bins.length}`:''}</div></div>`;
+  if(st.step===1)h+=camBtn('obScan','Scan label bin '+esc(x.b),'Konfirmasi tanpa scan ditolak');
+  else if(st.step===2){
+    if(st.manual)h+=`<div class="fld ${st.err&&st.err.why?'err':''}"><label for="obw">Kode bin diketik. Alasan (wajib)</label><select id="obw" data-f="obWhy"><option value="">Pilih alasan</option>${PK_WHY.map(o=>`<option${st.why===o?' selected':''}>${o}</option>`).join('')}</select>${st.err&&st.err.why?`<div class="errt">${st.err.why}</div>`:''}</div>`;
+    h+=`<div class="fld ${st.err&&st.err.q?'err':''}"><label for="obq">Qty diambil dari ${esc(x.b)}</label><input id="obq" inputmode="numeric" data-f="obQ" value="${esc(st.act)}" autocomplete="off">${st.err&&st.err.q?`<div class="errt">${st.err.q}</div>`:''}</div>
+      <div class="acts"><button class="btn pri" data-a="obOk">Konfirmasi ambil</button></div>`}
+  else h+=`<div class="note warn" style="margin-top:0"><b>Bin ${esc(x.b)} benar kosong?</b> Diambil ${q2(t.k,pint(st.act))} dari rencana ${q2(t.k,x.q)}. Lihat binnya saja, tidak perlu menghitung.</div>
+      <div class="acts two"><button class="btn pri" data-a="obEmpty" data-v="1">Ya, kosong</button><button class="btn" data-a="obEmpty" data-v="0">Tidak, masih ada</button></div>`;
+  app(h)}
+async function obScan(){const t=S.picks.find(x=>x.id===curArg()),x=t.bins[t.cur],st=U.ob;
+  const r=await scan({title:'Scan label bin',sub:`Ambil di ${x.b}`,alur:'O',what:'label bin picking',kasus:t.kasus,
+    check:c=>c===x.b?null:BIN[c]?`Bin salah: ini ${c}. Ambil di ${x.b}.`:`Bukan label bin: ${c}`});
+  if(r&&r.code){st.step=2;st.manual=r.method==='manual'}render()}
+function obOk(){const t=S.picks.find(x=>x.id===curArg()),x=t.bins[t.cur],st=U.ob,err={};const q=pint(st.act);
+  if(st.manual&&!st.why)err.why='Alasan wajib diisi kalau kode bin diketik';
+  if(q==null)err.q='Isi qty yang diambil';else if(q>x.q)err.q=`Maksimal ${q2(t.k,x.q)}, sesuai rencana`;
+  if(Object.keys(err).length){st.err=err;render();return}
+  const sisa=((S.stock[x.b]||{})[t.k]||0)-q;
+  if(q<x.q||sisa<=0){st.step=3;render();return}
+  obApply(t,q,null)}
+function obEmpty(b){const t=S.picks.find(x=>x.id===curArg());obApply(t,pint(U.ob.act),b.dataset.v==='1')}
+function obApply(t,q,empty){const x=t.bins[t.cur],st=U.ob;let note='';
+  addStock(x.b,t.k,-q);x.act=q;if(st.manual)x.typed=st.why;
+  const sisa=(S.stock[x.b]||{})[t.k]||0;
+  if(empty===true&&sisa>0){S.selisih.push({bin:x.b,k:t.k,q:sisa,t:now(),asal:'Short pick'});addStock(x.b,t.k,-sisa);note=`${q2(t.k,sisa)} sisa stok sistem pindah ke lokasi selisih`}
+  if(empty===true&&!Object.keys(S.stock[x.b]||{}).length)S.occ[x.b]=0;
+  if((empty===true&&sisa>0)||empty===false)S.ccBesok.push(x.b);
+  let extra=[];
+  if(q<x.q){const left=t.q-t.bins.reduce((a,y)=>a+(y.act==null?y.q:y.act),0);let need=left;
+    Object.keys(BIN).filter(b=>!t.bins.some(y=>y.b===b)&&((S.stock[b]||{})[t.k]||0)>0).sort().forEach(b=>{if(need<=0)return;const take=Math.min(need,S.stock[b][t.k]);extra.push({b,q:take,extra:true});need-=take});
+    t.bins.push(...extra);log({type:'short-pick',alur:'O',ref:t.id,bin:x.b,ambil:q,rencana:x.q,kosong:empty,tambahan:extra.map(e=>e.b)})}
+  t.cur++;U.ob=null;
+  if(t.cur<t.bins.length){save();toast(`Kurang ${q2(t.k,x.q-q)} di ${x.b}${note?'. '+note:''}. Ambil sisa di ${t.bins[t.cur].b}.`);render();return}
+  const got=t.bins.reduce((a,y)=>a+(y.act||0),0),shortPick=t.bins.some(y=>y.act<y.q);
+  t.st='selesai';if(!shortPick)mark('O1');else if(t.bins.some(y=>y.extra&&y.act!=null))mark('O2');
+  log({type:'selesai',alur:'O',ref:t.id,ambil:got,rencana:t.q,bins:t.bins.map(y=>({b:y.b,rencana:y.q,ambil:y.act,tambahan:!!y.extra,diketik:y.typed||''}))});save();
+  toast(`Task selesai: ${q2(t.k,got)} ditaruh di area staging${got<t.q?`. Short ${q2(t.k,t.q-got)}, TC jadi Partial`:''}.`);location.hash='ob'}
+
 /* ---------- Cycle count ---------- */
 function ccList(){setBar('Cycle count','Hari ini'+who(),'#','C');
   const pill=s=>s==='cocok'?'<span class="pill p-grn">Cocok</span>':s==='count2'?'<span class="pill p-amb">Perlu count 2</span>':s==='selisih'?'<span class="pill p-red">Selisih</span>':'<span class="pill p-gry">Belum dihitung</span>';
@@ -13155,7 +13218,7 @@ function ccSave(){const st=U.cc,b=st.bin,c=S.cc[b],sys=S.stock[b]||{};const err=
 /* ---------- Label ---------- */
 function labels(){setBar('Label QR untuk dicetak','Cetak di A4 atau kertas stiker','#','');
   let h=`<div class="ltool noprint"><button class="btn pri" data-a="print">${ic('print')}Cetak semua</button><span class="sub" style="margin:auto 0">Ukuran label sudah dalam mm. Matikan "fit to page" saat mencetak.</span></div>`;
-  h+=`<section class="lsec"><h3>Label bin · tempel di blok dan rak area uji</h3><p>Kode lokasi dari sheet Occupancy Helmi (tab Kode Lokasi). Usulan area uji, belum dikonfirmasi tim Inventory: blok lantai G1–G6 dan H1–H4 untuk pallet penuh, rak D level 1 (D1-3, D1-4) untuk eceran berupa dus.</p><div class="labels">${Object.keys(BIN).map(b=>`<div class="lab bin">${qrSvg(b)}<div class="c">${b}</div><div class="e">${BIN[b].ec?'Rak level 1 · eceran · ':'Blok lantai · '}data contoh</div></div>`).join('')}</div></section>`;
+  h+=`<section class="lsec"><h3>Label bin · tempel di blok dan rak area uji</h3><p>Kode lokasi dari sheet Occupancy Helmi (tab Kode Lokasi). Usulan area uji, belum dikonfirmasi tim Inventory: blok lantai G1–G6, H1–H4, dan F1–F2 (picking) untuk pallet penuh, rak D level 1 (D1-3, D1-4) untuk eceran berupa dus.</p><div class="labels">${Object.keys(BIN).map(b=>`<div class="lab bin">${qrSvg(b)}<div class="c">${b}</div><div class="e">${BIN[b].ec?'Rak level 1 · eceran · ':'Blok lantai · '}data contoh</div></div>`).join('')}</div></section>`;
   h+=`<section class="lsec"><h3>QR lembar ASN · dibawa sopir</h3><p>Satu lembar per kiriman. Di-scan security di gerbang (G1), lalu operator di dock (R1–R5).</p><div class="labels">${ASN.map(a=>`<div class="lab asn">${qrSvg(a.id)}<div class="c">${a.id}</div><div class="d">${esc(a.v)}</div><div class="d">SJ ${esc(a.sj)} · ${a.lines.map(l=>`${esc(itn(l.k))} ${q2(l.k,l.sj)}`).join(' + ')}</div><div class="e">Skenario ${a.kasus.join(', ')} · data contoh</div></div>`).join('')}</div></section>`;
   h+=`<section class="lsec"><h3>QR pallet siap put-away · tempel di pallet di staging dock</h3><p>Dipakai untuk P1, P2, dan P4. Eceran (P3) tidak memakai QR pallet.</p><div class="labels">${SEED_PLT.map(p=>pltLabel({...p,src:'Kasus '+p.kasus})).join('')}</div></section>`;
   h+=`<section class="lsec"><h3>Label uji kamera (K0) · tempel di rak bawah dan rak atas</h3><p>Tiga ukuran QR: 3 cm, 5 cm, 8 cm.</p><div class="labels">${K0T.map(x=>`<div class="lab k0 ${x[4]}">${qrSvg(x[0])}<div class="c">${x[1]} ${x[2]} · ${x[3]}</div><div class="e">${x[0]}</div></div>`).join('')}</div></section>`;
@@ -13201,7 +13264,7 @@ el.sheet.addEventListener('change',async e=>{if(e.target.id==='tmF'&&e.target.fi
 el.sheet.addEventListener('click',e=>{if(e.target===el.sheet)el.sheet.hidden=true});
 
 /* ---------- router ---------- */
-const R={'':home,kamera:k0,gerbang,recv:recvList,'recv/':recvOne,admin,'cetak/':cetak,pa:paList,'pa/':paOne,'pe/':peOne,pindah,cc:ccList,'cc/':ccOne,label:labels,hasil};
+const R={'':home,kamera:k0,gerbang,recv:recvList,'recv/':recvOne,admin,'cetak/':cetak,pa:paList,'pa/':paOne,'pe/':peOne,pindah,ob:obList,'ob/':obOne,cc:ccList,'cc/':ccOne,label:labels,hasil};
 const curHash=()=>decodeURIComponent(location.hash.replace(/^#/,''));
 function curArg(){const h=curHash(),i=h.indexOf('/');return i<0?'':h.slice(i+1)}
 function render(){const h=curHash(),i=h.indexOf('/');const a=i<0?h:h.slice(0,i),arg=i<0?'':h.slice(i+1);const fn=arg?R[a+'/']:R[a];(fn||home)(arg)}
@@ -13240,6 +13303,7 @@ const ACT={
  paGantiX(){U.pa.ganti=false;render()},
  peScanRak, peSave,
  pbFrom, pbTo, pbSave,
+ obNext, obScan, obOk, obEmpty,
  pbItem(b){U.pb.k=b.dataset.k;U.pb.q=String(S.stock[U.pb.from][b.dataset.k]);U.pb.err=null;render()},
  pbQok(){const st=U.pb,q=pint(st.q),mx=S.stock[st.from][st.k];if(!q||q>mx){st.err=!q?'Isi qty':`Maksimal ${fmt(mx)}`;render();return}st.qn=q;st.step=3;st.err=null;render()},
  pbReset(){U.pb={step:1};render()},
@@ -13260,6 +13324,8 @@ document.addEventListener('input',e=>{const t=e.target,f=t.dataset&&t.dataset.f;
   if(f==='gantiWhy'){U.pa.why=v;U.pa.err=null;return}
   if(f==='pbQ'){U.pb.q=v;return}
   if(f==='pbWhy'){U.pb.why=v;U.pb.err=null;render();return}
+  if(f==='obQ'){U.ob.act=v;if(U.ob.err)delete U.ob.err.q;return}
+  if(f==='obWhy'){U.ob.why=v;if(U.ob.err)delete U.ob.err.why;return}
   if(f==='ccN'){const k=t.dataset.k;(U.cc.v[k]=U.cc.v[k]||{})[t.dataset.l]=v;ccUpd(k);return}});
 document.addEventListener('change',async e=>{const t=e.target,f=t.dataset&&t.dataset.f;if(!f||!t.files||!t.files[0])return;
   try{if(f==='sjFoto'){const D=S.asn[curArg()];D.foto=await compress(t.files[0],900,.55);if(U.err)delete U.err.foto;log({type:'foto',alur:'R',what:'SJ'});save();render()}
